@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ván cờ — Cờ vua gia đình</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar" id="topbar"></div>
+  <div class="wrap">
+    <div class="game">
+      <div class="board-wrap">
+        <div class="players">
+          <div class="player-line" id="top-player">
+            <span class="chip b"></span><span class="nm">—</span><span class="dotstat"></span>
+          </div>
+        </div>
+
+        <div id="board"></div>
+
+        <div class="players">
+          <div class="player-line" id="bottom-player">
+            <span class="chip w"></span><span class="nm">—</span><span class="dotstat"></span>
+          </div>
+        </div>
+
+        <div id="banner"></div>
+
+        <div class="row" id="controls">
+          <button class="ghost small" id="flip">Xoay bàn</button>
+          <button class="ghost small" id="draw">Xin hoà</button>
+          <button class="ghost small danger" id="resign">Đầu hàng</button>
+          <button class="small" id="rematch" style="display:none">Đấu lại</button>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="panel">
+          <h3>Mời người thân</h3>
+          <div id="room-title" style="font-weight:600;margin-bottom:6px"></div>
+          <div class="copyrow">
+            <input id="link" readonly />
+            <button class="small" id="copy">Copy</button>
+          </div>
+          <p class="small muted" style="margin:8px 0 0">
+            Mã phòng: <b id="rid"></b> · Người xem: <span id="watchers">0</span>
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>Nước đi</h3>
+          <div class="moves" id="moves"><p class="small muted">Chưa có nước nào.</p></div>
+        </div>
+
+        <div class="panel">
+          <h3>Trò chuyện</h3>
+          <div class="chat-log" id="chat"></div>
+          <form class="chat-form" id="chat-form">
+            <input id="chat-input" maxlength="500" placeholder="Nhắn gì đó…" autocomplete="off" />
+            <button class="small" type="submit">Gửi</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/room.js"></script>
+</body>
+</html>

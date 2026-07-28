@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sảnh chờ — Cờ vua gia đình</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar" id="topbar"></div>
+  <div class="wrap">
+    <div class="grid2" style="align-items:start">
+      <div class="card">
+        <h2>Tạo ván mới</h2>
+        <label for="rname">Tên ván (tuỳ chọn)</label>
+        <input id="rname" maxlength="40" placeholder="VD: Bố vs Bin" />
+        <label for="color">Bạn cầm quân</label>
+        <select id="color">
+          <option value="random">Ngẫu nhiên</option>
+          <option value="white">Trắng</option>
+          <option value="black">Đen</option>
+        </select>
+        <button class="block mt" id="create">Tạo phòng</button>
+        <div class="alert" id="alert"></div>
+      </div>
+
+      <div class="card">
+        <h2>Vào phòng bằng mã</h2>
+        <label for="rid">Mã phòng</label>
+        <input id="rid" class="code-input" maxlength="8" placeholder="VD: 7KQ2M" autocomplete="off" spellcheck="false" />
+        <button class="block mt ghost" id="join">Vào phòng</button>
+        <p class="small muted mt">
+          Gửi cho người thân đường dẫn phòng, họ mở lên là ngồi vào ghế còn trống.
+          Người thứ ba trở đi sẽ xem ván đấu.
+        </p>
+      </div>
+    </div>
+
+    <h2 class="mt">Ván của bạn</h2>
+    <div class="list" id="mine"><p class="muted small">Đang tải…</p></div>
+
+    <h2 class="mt">Phòng đang mở</h2>
+    <div class="list" id="open"><p class="muted small">Đang tải…</p></div>
+  </div>
+
+  <script type="module">
+    import { $, api, el, mountTopbar, requireLogin, showAlert, hideAlert, timeAgo, copyText } from '/js/common.js';
+
+    const player = await requireLogin();
+    if (player) {
+      mountTopbar(player, { active: 'lobby' });
+      init();
+    }
+
+    function statusBadge(r) {
+      if (r.status === 'finished') return el('span', { class: 'badge' }, `Kết thúc ${r.result || ''}`);
+      if (r.status === 'playing') return el('span', { class: 'badge play' }, 'Đang đấu');
+      return el('span', { class: 'badge on' }, 'Đang chờ');
+    }
+
+    function roomItem(r) {
+      return el(
+        'div',
+        { class: 'item' },
+        el('span', { class: 'rid' }, r.id),
+        el(
+          'div',
+          { class: 'grow' },
+          el('div', {}, r.name || 'Ván cờ'),
+          el(
+            'div',
+            { class: 'small muted' },
+            `${r.white || '— trống —'} (trắng) vs ${r.black || '— trống —'} (đen) · ${r.moveCount} nước · ${timeAgo(r.updatedAt)}`,
+          ),
+        ),
+        statusBadge(r),
+        el('button', { class: 'ghost small', onclick: () => copyText(`${location.origin}/room/${r.id}`) }, 'Copy link'),
+        el('a', { class: 'btn small', href: `/room/${r.id}` }, r.seatsFree > 0 ? 'Vào chơi' : 'Xem'),
+      );
+    }
+
+    function render(target, rooms, empty) {
+      const box = $(target);
+      box.replaceChildren();
+      if (!rooms.length) {
+        box.append(el('p', { class: 'muted small' }, empty));
+        return;
+      }
+      rooms.forEach((r) => box.append(roomItem(r)));
+    }
+
+    async function refresh() {
+      try {
+        const { open, mine } = await api('/api/rooms');
+        render('#mine', mine, 'Bạn chưa có ván nào. Tạo một phòng và gửi link cho người thân nhé.');
+        render('#open', open, 'Chưa có phòng nào đang mở.');
+      } catch (err) {
+        showAlert($('#alert'), err.message);
+      }
+    }
+
+    function init() {
+      $('#create').addEventListener('click', async () => {
+        hideAlert($('#alert'));
+        try {
+          const { room } = await api('/api/rooms', {
+            method: 'POST',
+            body: { name: $('#rname').value, color: $('#color').value },
+          });
+          location.href = `/room/${room.id}`;
+        } catch (err) {
+          showAlert($('#alert'), err.message);
+        }
+      });
+
+      const go = () => {
+        const id = $('#rid').value.trim().toUpperCase();
+        if (id) location.href = `/room/${id}`;
+      };
+      $('#join').addEventListener('click', go);
+      $('#rid').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') go();
+      });
+
+      refresh();
+      setInterval(refresh, 5000);
+    }
+  </script>
+</body>
+</html>
