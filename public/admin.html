@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quản trị — Cờ vua gia đình</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- đăng nhập -->
+    <section id="login-view" class="narrow" style="margin:8vh auto 0; display:none">
+      <div class="center" style="margin-bottom:16px">
+        <div style="font-size:48px;line-height:1">🔐</div>
+        <h1>Trang quản trị</h1>
+        <p class="muted">Tạo và quản lý mã mời cho người thân.</p>
+      </div>
+      <form class="card" id="login-form">
+        <label for="password">Mật khẩu quản trị</label>
+        <input type="password" id="password" autocomplete="current-password" required />
+        <button class="block mt" type="submit">Đăng nhập</button>
+        <div class="alert" id="login-alert"></div>
+      </form>
+    </section>
+
+    <!-- bảng điều khiển -->
+    <section id="panel-view" style="display:none">
+      <div class="row" style="margin-bottom:16px">
+        <h1 style="margin:0">Quản trị</h1>
+        <div style="flex:1"></div>
+        <a class="btn ghost small" href="/lobby">Vào sảnh</a>
+        <button class="ghost small" id="logout">Đăng xuất</button>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="card mt">
+        <h2>Tạo mã mời</h2>
+        <div class="grid2">
+          <div>
+            <label for="label">Ghi chú (ai dùng mã này?)</label>
+            <input id="label" maxlength="60" placeholder="VD: Nhà bác Hai" />
+          </div>
+          <div>
+            <label for="custom">Mã tự đặt (bỏ trống = tạo ngẫu nhiên)</label>
+            <input id="custom" class="code-input" maxlength="12" placeholder="TUỲ CHỌN" />
+          </div>
+          <div>
+            <label for="maxUses">Số lượt dùng tối đa (0 = không giới hạn)</label>
+            <input id="maxUses" type="number" min="0" value="0" />
+          </div>
+          <div>
+            <label for="days">Hết hạn sau (ngày, 0 = không hết hạn)</label>
+            <input id="days" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <button class="mt" id="create-code">Tạo mã</button>
+        <div class="alert" id="code-alert"></div>
+      </div>
+
+      <div class="card mt">
+        <h2>Mã mời</h2>
+        <div class="scroll-x">
+          <table class="data">
+            <thead>
+              <tr><th>Mã</th><th>Ghi chú</th><th>Lượt dùng</th><th>Người chơi</th><th>Hết hạn</th><th>Trạng thái</th><th></th></tr>
+            </thead>
+            <tbody id="codes"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h2>Phòng</h2>
+        <div class="scroll-x">
+          <table class="data">
+            <thead>
+              <tr><th>Mã phòng</th><th>Tên</th><th>Trắng</th><th>Đen</th><th>Nước</th><th>Trạng thái</th><th></th></tr>
+            </thead>
+            <tbody id="rooms"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <h2>Người chơi</h2>
+        <div class="scroll-x">
+          <table class="data">
+            <thead><tr><th>Tên</th><th>Mã dùng</th><th>Tham gia</th><th>Hoạt động cuối</th></tr></thead>
+            <tbody id="players"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cờ vua gia đình — Vào chơi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="wrap narrow" style="padding-top:8vh">
+    <div class="center" style="margin-bottom:18px">
+      <div style="font-size:56px;line-height:1">♞</div>
+      <h1>Cờ vua gia đình</h1>
+      <p class="muted">Nhập mã mời do người tạo phòng gửi cho bạn để vào chơi.</p>
+    </div>
+
+    <form class="card" id="form">
+      <label for="code">Mã mời</label>
+      <input id="code" class="code-input" name="code" maxlength="12" autocomplete="off"
+             autocapitalize="characters" spellcheck="false" placeholder="VD: KTP4R9" required />
+
+      <label for="name">Tên hiển thị</label>
+      <input id="name" name="name" maxlength="24" autocomplete="nickname" placeholder="VD: Bố, Mẹ, Bin..." required />
+
+      <button class="block mt" type="submit" id="submit">Vào chơi</button>
+      <div class="alert" id="alert"></div>
+      <p class="small muted center mt">
+        Chưa có mã? Nhờ người quản trị tạo giúp ở trang <a href="/admin">quản trị</a>.
+      </p>
+    </form>
+  </div>
+
+  <script type="module">
+    import { $, api, showAlert, hideAlert } from '/js/common.js';
+
+    const params = new URLSearchParams(location.search);
+    const next = params.get('next');
+    const fromPath = location.pathname.match(/^\/join\/([A-Za-z0-9]+)/);
+    const codeInput = $('#code');
+    const nameInput = $('#name');
+    const alertBox = $('#alert');
+
+    const preset = (fromPath && fromPath[1]) || params.get('code');
+    if (preset) codeInput.value = preset.toUpperCase();
+
+    const savedName = localStorage.getItem('cv_name');
+    if (savedName) nameInput.value = savedName;
+    (preset ? nameInput : codeInput).focus();
+
+    // Nếu đã đăng nhập rồi thì đi thẳng vào sảnh.
+    api('/api/me')
+      .then(() => location.replace(next || '/lobby'))
+      .catch(() => {});
+
+    $('#form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert(alertBox);
+      const btn = $('#submit');
+      btn.disabled = true;
+      try {
+        const name = nameInput.value.trim();
+        await api('/api/login', { method: 'POST', body: { code: codeInput.value.trim(), name } });
+        localStorage.setItem('cv_name', name);
+        location.href = next || '/lobby';
+      } catch (err) {
+        showAlert(alertBox, err.message);
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
